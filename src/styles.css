@@ -229,6 +229,14 @@ body.has-scrolled .site-nav { position: fixed; top: 0; width: 100%; height: 70px
 .basket-summary { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); }
 .basket-summary p { display: flex; justify-content: space-between; font-size: 11px; }
 .basket-summary p strong { color: var(--rust); }
+.basket-summary .order-total { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); font-weight: 700; }
+.promo-form { margin-bottom: 12px; }
+.promo-form > label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 8px; font-weight: 700; }
+.promo-form > div { display: flex; }
+.promo-form input { min-width: 0; flex: 1; padding: 9px 10px; border: 1px solid var(--line); border-right: 0; background: var(--white); color: var(--ink); font-size: 9px; }
+.promo-form button { padding: 0 13px; border: 1px solid var(--rust); background: var(--rust); color: white; font-size: 9px; cursor: pointer; }
+.promo-form > p { min-height: 10px; margin: 5px 0 0; color: var(--rust); font-size: 8px; }
+.promo-form > p.promo-success { color: #437654; }
 .basket-summary small { display: block; margin: 8px 0 15px; color: var(--muted); font-size: 8px; line-height: 1.6; }
 .basket-summary .button { width: 100%; }
 .lightbox { position: fixed; z-index: 70; inset: 0; display: flex; align-items: center; justify-content: center; padding: 60px 80px; background: rgb(20 16 13 / 94%); }

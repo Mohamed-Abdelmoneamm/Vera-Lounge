@@ -53,6 +53,11 @@ const cartOpen = ref(false)
 const orderMessage = ref('')
 const cartCount = computed(() => cart.value.reduce((total, item) => total + item.quantity, 0))
 const cartTotal = computed(() => cart.value.reduce((total, item) => total + item.price * item.quantity, 0))
+const promoInput = ref('')
+const promoCode = ref('')
+const promoMessage = ref('')
+const promoDiscount = computed(() => promoCode.value === 'VERA10' ? cartTotal.value * 0.1 : 0)
+const orderTotal = computed(() => cartTotal.value - promoDiscount.value)
 const galleryIndex = ref(-1)
 const mobileNavOpen = ref(false)
 const activeSection = ref('home')
@@ -106,6 +111,21 @@ function changeQuantity(productId, amount) {
   if (!entry) return
   entry.quantity += amount
   if (entry.quantity < 1) cart.value = cart.value.filter((item) => item.id !== productId)
+}
+
+function applyPromo() {
+  if (promoInput.value.trim().toUpperCase() === 'VERA10') {
+    promoCode.value = 'VERA10'
+    promoMessage.value = '10% off has been applied.'
+    return
+  }
+  promoCode.value = ''
+  promoMessage.value = 'That code did not match. Try VERA10.'
+}
+
+function continueOrder() {
+  orderMessage.value = `Your demo order total is $${orderTotal.value.toFixed(2)}. Call +20 101 755 7333 to place it.`
+  cartOpen.value = false
 }
 
 function submitReservation() {
@@ -194,7 +214,7 @@ function scrollToMenu() {
 
     <div v-if="reservationOpen" class="dialog-backdrop" @click.self="reservationOpen = false"><section class="reservation-dialog" role="dialog" aria-modal="true" aria-labelledby="reservation-title"><button class="dialog-close" type="button" aria-label="Close reservation form" @click="reservationOpen = false">×</button><p class="section-kicker">MAKE IT A DATE</p><h2 id="reservation-title">Let’s save you<br /><em>a seat.</em></h2><p class="dialog-intro">Tell us a little about your visit. We’ll keep your request in this browser demo.</p><form v-if="!reservationMessage" class="reservation-form" @submit.prevent="submitReservation"><label for="reservation-name">Your name<input id="reservation-name" v-model="reservation.name" type="text" autocomplete="name" required /></label><label for="reservation-email">Email<input id="reservation-email" v-model="reservation.email" type="email" autocomplete="email" required /></label><label for="reservation-phone">Phone<input id="reservation-phone" v-model="reservation.phone" type="tel" autocomplete="tel" required /></label><label for="reservation-guests">Guests<select id="reservation-guests" v-model="reservation.guests"><option v-for="guestCount in 10" :key="guestCount" :value="String(guestCount)">{{ guestCount }} {{ guestCount === 1 ? 'guest' : 'guests' }}</option></select></label><label for="reservation-date">Date<input id="reservation-date" v-model="reservation.date" type="date" :min="today" required /></label><label for="reservation-time">Time<select id="reservation-time" v-model="reservation.time"><option>13:00</option><option>14:00</option><option>16:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label><label class="reservation-notes" for="reservation-notes">Anything we should know? <span>Optional</span><textarea id="reservation-notes" v-model="reservation.notes" rows="2" placeholder="A special occasion, seating preference..."></textarea></label><button class="button button-dark reservation-submit" type="submit">Request a table <span>↗</span></button></form><div v-else class="reservation-success" role="status"><span>✓</span><p>{{ reservationMessage }}</p><button class="button button-dark" type="button" @click="reservationOpen = false; reservationMessage = ''">Lovely, thanks</button></div></section></div>
 
-    <div v-if="cartOpen" class="drawer-backdrop" @click.self="cartOpen = false"><aside class="basket-drawer" aria-label="Your basket"><div class="drawer-heading"><div><p class="section-kicker">VERA LOUNGE</p><h2>Your basket <span>({{ cartCount }})</span></h2></div><button class="dialog-close" type="button" aria-label="Close basket" @click="cartOpen = false">×</button></div><div v-if="cart.length" class="basket-items"><article v-for="item in cart" :key="item.id" class="basket-item"><img :src="item.image" :alt="''" /><div class="basket-item-copy"><strong>{{ item.name }}</strong><span>${{ (item.price * item.quantity).toFixed(2) }}</span><div class="quantity-control"><button type="button" :aria-label="`Remove one ${item.name}`" @click="changeQuantity(item.id, -1)">−</button><span>{{ item.quantity }}</span><button type="button" :aria-label="`Add one ${item.name}`" @click="changeQuantity(item.id, 1)">+</button></div></div></article></div><div v-else class="basket-empty"><span>✳</span><strong>A little room for something good.</strong><p>Your basket is empty for now.</p><button class="button button-dark" type="button" @click="cartOpen = false; scrollToMenu()">Explore the menu</button></div><div v-if="cart.length" class="basket-summary"><p><span>Subtotal</span><strong>${{ cartTotal.toFixed(2) }}</strong></p><small>Ordering is a demo interaction. Call us to place your order.</small><button class="button button-dark" type="button" @click="orderMessage = 'Thanks! Call +20 101 755 7333 to place this order.'; cartOpen = false">Continue <span>↗</span></button></div></aside></div>
+    <div v-if="cartOpen" class="drawer-backdrop" @click.self="cartOpen = false"><aside class="basket-drawer" aria-label="Your basket"><div class="drawer-heading"><div><p class="section-kicker">VERA LOUNGE</p><h2>Your basket <span>({{ cartCount }})</span></h2></div><button class="dialog-close" type="button" aria-label="Close basket" @click="cartOpen = false">×</button></div><div v-if="cart.length" class="basket-items"><article v-for="item in cart" :key="item.id" class="basket-item"><img :src="item.image" :alt="''" /><div class="basket-item-copy"><strong>{{ item.name }}</strong><span>${{ (item.price * item.quantity).toFixed(2) }}</span><div class="quantity-control"><button type="button" :aria-label="`Remove one ${item.name}`" @click="changeQuantity(item.id, -1)">−</button><span>{{ item.quantity }}</span><button type="button" :aria-label="`Add one ${item.name}`" @click="changeQuantity(item.id, 1)">+</button></div></div></article></div><div v-else class="basket-empty"><span>✳</span><strong>A little room for something good.</strong><p>Your basket is empty for now.</p><button class="button button-dark" type="button" @click="cartOpen = false; scrollToMenu()">Explore the menu</button></div><div v-if="cart.length" class="basket-summary"><form class="promo-form" @submit.prevent="applyPromo"><label for="promo-code">Promo code</label><div><input id="promo-code" v-model="promoInput" type="text" maxlength="24" placeholder="Enter code" /><button type="submit">Apply</button></div><p :class="{ 'promo-success': promoCode }" role="status">{{ promoMessage }}</p></form><p><span>Subtotal</span><strong>${{ cartTotal.toFixed(2) }}</strong></p><p v-if="promoDiscount"><span>VERA10 discount</span><strong>−${{ promoDiscount.toFixed(2) }}</strong></p><p class="order-total"><span>Total</span><strong>${{ orderTotal.toFixed(2) }}</strong></p><small>Ordering is a demo interaction. Call us to place your order.</small><button class="button button-dark" type="button" @click="continueOrder">Continue <span>↗</span></button></div></aside></div>
 
     <div v-if="galleryIndex >= 0" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo gallery" @click.self="galleryIndex = -1"><button class="lightbox-close" type="button" aria-label="Close gallery" @click="galleryIndex = -1">×</button><button class="lightbox-arrow lightbox-prev" type="button" aria-label="Previous photo" @click="galleryIndex = (galleryIndex - 1 + galleryImages.length) % galleryImages.length">‹</button><figure><img :src="galleryImages[galleryIndex].src" :alt="galleryImages[galleryIndex].alt" /><figcaption>{{ galleryImages[galleryIndex].alt }} · {{ galleryIndex + 1 }} / {{ galleryImages.length }}</figcaption></figure><button class="lightbox-arrow lightbox-next" type="button" aria-label="Next photo" @click="galleryIndex = (galleryIndex + 1) % galleryImages.length">›</button></div>
 
