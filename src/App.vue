@@ -1,5 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import ContactSection from './components/ContactSection.vue'
+import DaytimeHours from './components/DaytimeHours.vue'
+import GallerySection from './components/GallerySection.vue'
+import MenuSection from './components/MenuSection.vue'
+import OffersSection from './components/OffersSection.vue'
+import RestaurantFooter from './components/RestaurantFooter.vue'
+import RestaurantHero from './components/RestaurantHero.vue'
+import RestaurantNavigation from './components/RestaurantNavigation.vue'
+import StorySection from './components/StorySection.vue'
 
 const logoMark = new URL('../img/logo.png', import.meta.url).href
 const aboutImage = new URL('../img/about_img.png', import.meta.url).href
@@ -69,8 +78,6 @@ const orderTotal = computed(() => cartTotal.value - promoDiscount.value)
 const galleryIndex = ref(-1)
 const mobileNavOpen = ref(false)
 const activeSection = ref('home')
-const contactMessage = ref('')
-const contactForm = ref({ name: '', email: '', subject: '', message: '' })
 let sectionObserver
 let scrollListener
 
@@ -155,11 +162,6 @@ function submitReservation() {
   reservationMessage.value = `Thanks, ${reservation.value.name}. Your request is saved here. Please call us to confirm your table.`
 }
 
-function submitContact() {
-  contactMessage.value = 'Thanks for reaching out. This demo keeps your message in the browser and does not send it.'
-  contactForm.value = { name: '', email: '', subject: '', message: '' }
-}
-
 function handleKeydown(event) {
   if (event.key === 'Escape') {
     reservationOpen.value = false
@@ -178,67 +180,87 @@ function scrollToMenu() {
 
 <template>
   <div class="restaurant-app">
-    <header id="home" class="site-header">
-      <nav class="site-nav" aria-label="Main navigation">
-        <a class="wordmark" href="#home" @click="mobileNavOpen = false"><img :src="logoMark" alt="" /><span>VERA<small>LOUNGE</small></span></a>
-        <button class="nav-toggle" type="button" :aria-expanded="mobileNavOpen" aria-label="Toggle navigation" @click="mobileNavOpen = !mobileNavOpen"><span /><span /><span /></button>
-        <div class="nav-links" :class="{ 'nav-links-open': mobileNavOpen }">
-          <a v-for="link in [{ id: 'home', label: 'Home' }, { id: 'about', label: 'Our story' }, { id: 'offers', label: 'Offers' }, { id: 'menu', label: 'Menu' }, { id: 'gallery', label: 'Gallery' }, { id: 'contact', label: 'Visit us' }]" :key="link.id" :href="`#${link.id}`" :class="{ 'nav-link-active': activeSection === link.id }" @click="mobileNavOpen = false">{{ link.label }}</a>
-          <button class="nav-order" type="button" @click="cartOpen = true">Your basket <span>{{ cartCount }}</span></button>
-        </div>
-      </nav>
-
-      <div class="hero-content content-wrap">
-        <p class="hero-kicker"><span /> GOOD FOOD. GOOD COMPANY.</p>
-        <h1>An evening<br />well <em>spent.</em></h1>
-        <p class="hero-description">The kind of place where one more story turns into one more hour. Come as you are; we’ll take care of the rest.</p>
-        <div class="hero-actions"><button class="button button-cream" type="button" @click="reservationOpen = true">Reserve your table <span aria-hidden="true">↗</span></button><a class="hero-menu-link" href="#menu">Take a look at the menu <span aria-hidden="true">↓</span></a></div>
-        <div class="hero-proof"><div class="proof-stars" aria-label="Rated 4.8 out of 5">★★★★★</div><span><strong>4.8 / 5</strong> · loved by our guests</span></div>
-        <div class="hero-side-note"><span>EST. 1999</span><i /></div>
-      </div>
-      <a class="scroll-cue" href="#about"><span>SCROLL TO DISCOVER</span><i /></a>
-    </header>
+    <RestaurantHero @reserve="reservationOpen = true">
+      <template #navigation>
+        <RestaurantNavigation
+          v-model:mobile-open="mobileNavOpen"
+          :logo="logoMark"
+          :active-section="activeSection"
+          :cart-count="cartCount"
+          @open-cart="cartOpen = true"
+        />
+      </template>
+    </RestaurantHero>
 
     <main>
-      <section id="about" class="story-section section-pad">
-        <div class="content-wrap story-grid">
-          <div class="story-image-wrap"><img class="story-image" :src="aboutImage" alt="A freshly made Vera Lounge pizza ready to share" /><span class="story-stamp"><strong>25</strong><small>YEARS OF<br />GATHERING</small></span><span class="image-caption">MADE WITH CARE, SERVED WITH HEART</span></div>
-          <div class="story-copy"><p class="section-kicker">A LITTLE ABOUT US</p><h2>Good things happen<br />around a <em>table.</em></h2><p class="story-lead">Vera started with a simple thought: a meal should feel like a welcome.</p><p>For more than two decades, our kitchen has brought fresh ingredients, generous plates, and warm hospitality together. From a slow weekday lunch to a table full of friends, there’s always room for one more.</p><div class="story-signature"><span class="signature-mark">V</span><span><strong>Made for sharing</strong><small>Since 1999 · Mansoura, Egypt</small></span></div><a class="text-link" href="#contact">Come say hello <span aria-hidden="true">↗</span></a></div>
-        </div>
-      </section>
-
-      <section id="offers" class="offers-section section-pad">
-        <div class="content-wrap">
-          <div class="section-heading section-heading-light"><div><p class="section-kicker">A LITTLE SOMETHING EXTRA</p><h2>Worth making<br /><em>room for.</em></h2></div><p>Good things, at a good price. Our current favorites are here for a limited time.</p></div>
-          <div class="offer-grid"><article v-for="(offer, index) in offers" :key="offer.name" class="offer-card"><div class="offer-photo"><img :src="offer.image" :alt="offer.name" loading="lazy" /><span class="offer-number">0{{ index + 1 }}</span></div><div class="offer-details"><div class="offer-title-row"><h3>{{ offer.name }}</h3><span class="offer-price">${{ offer.price }}</span></div><p>{{ offer.description }}</p><div class="offer-bottom"><span><del>${{ offer.oldPrice }}</del><span class="save-label">SAVE ${{ offer.oldPrice - offer.price }}</span></span><button class="offer-add" type="button" :aria-label="`Add ${offer.name} to basket`" @click="addOffer(offer)">Add to basket <span>+</span></button></div></div></article></div>
-        </div>
-      </section>
-
-      <section id="menu" class="menu-section section-pad">
-        <div class="content-wrap">
-          <div class="section-heading"><div><p class="section-kicker">FROM OUR KITCHEN</p><h2>A menu made<br />for <em>the moment.</em></h2></div><p>Fresh, familiar, and always made with care. Find a new favorite or come back to an old one.</p></div>
-          <div class="menu-controls"><div class="menu-categories" role="group" aria-label="Filter menu by category"><button v-for="category in categories" :key="category" type="button" :class="{ 'category-active': activeCategory === category }" @click="activeCategory = category">{{ category }}</button></div><label class="price-filter"><span>Price</span><select v-model="menuPriceRange" aria-label="Filter menu by price"><option>Any price</option><option>Under $15</option><option>$15–$30</option><option>Over $30</option></select></label><label class="menu-search"><span aria-hidden="true">⌕</span><input v-model="menuSearch" type="search" aria-label="Search menu" placeholder="Find something good" /></label></div>
-          <div class="menu-grid"><article v-for="item in filteredMenu" :key="item.id" class="menu-card"><div class="dish-image"><img :src="item.image" :alt="item.name" loading="lazy" /><span v-if="item.badge" class="dish-badge">{{ item.badge }}</span></div><div class="dish-details"><div class="dish-title"><div><span class="dish-category">{{ item.category }}</span><h3>{{ item.name }}</h3></div><strong>${{ item.price.toFixed(2) }}</strong></div><p>{{ item.description }}</p><button class="dish-add" type="button" @click="addToCart(item)"><span>Add to basket</span><span aria-hidden="true">+</span></button></div></article><p v-if="!filteredMenu.length" class="menu-empty">Nothing on the menu matches that search. Try another dish.</p></div>
-          <div class="menu-footer"><span>Good food takes time. We make it worth the wait.</span><button class="button button-dark" type="button" @click="cartOpen = true">View your basket <span>({{ cartCount }})</span></button></div>
-        </div>
-      </section>
-
-      <section class="daytime-section" aria-label="Opening hours by time of day"><div class="content-wrap daytime-grid"><article><span class="daytime-icon">☀</span><h3>Breakfast</h3><p>8:00 am — 10:00 am</p></article><article><span class="daytime-icon">◒</span><h3>Lunch</h3><p>1:00 pm — 4:00 pm</p></article><article><span class="daytime-icon">◐</span><h3>Dinner</h3><p>6:00 pm — 1:00 am</p></article><article><span class="daytime-icon">✳</span><h3>Dessert</h3><p>Whenever you like</p></article></div></section>
-
-      <section id="gallery" class="gallery-section section-pad"><div class="content-wrap"><div class="section-heading"><div><p class="section-kicker">LIFE AT VERA</p><h2>Pull up a chair.</h2></div><p>A few snapshots from the table. The best moments are the ones you make here.</p></div><div class="gallery-grid"><button v-for="(photo, index) in galleryImages" :key="photo.src" class="gallery-tile" type="button" :aria-label="`View photo ${index + 1}: ${photo.alt}`" @click="galleryIndex = index"><img :src="photo.src" :alt="photo.alt" loading="lazy" /><span>VIEW PHOTO <i aria-hidden="true">↗</i></span></button></div></div></section>
-
-      <section id="contact" class="contact-section section-pad"><div class="content-wrap contact-grid"><div class="contact-copy"><p class="section-kicker">FIND YOUR WAY HERE</p><h2>We saved<br />you a <em>seat.</em></h2><p>Come for the food. Stay for the conversation. We’re easy to find and even easier to enjoy.</p><div class="contact-detail"><span class="contact-icon">⌖</span><div><strong>Find us</strong><a href="https://maps.google.com/?q=Mit+Badr+Khamis+Mansoura+Egypt" target="_blank" rel="noreferrer">Ring Road, Mit Badr Khamis<br />Mansoura, Egypt ↗</a></div></div><div class="contact-detail"><span class="contact-icon">↗</span><div><strong>Give us a call</strong><a href="tel:+201017557333">+20 101 755 7333</a></div></div><div class="contact-detail"><span class="contact-icon">@</span><div><strong>Drop us a note</strong><a href="mailto:hebaalaa@vera.com">hebaalaa@vera.com</a></div></div><div class="hours-card"><span>OPEN EVERY DAY</span><strong>9:00 am — 2:00 am</strong><small>Weekend lunch starts at 1:00 pm</small></div></div>
-          <form class="contact-form" @submit.prevent="submitContact"><div class="form-heading"><p class="section-kicker">SAY HELLO</p><h3>Let’s make it a good one.</h3><p>Questions, celebrations, or just saying hi — we’re listening.</p></div><label for="contact-name">Your name<input id="contact-name" v-model="contactForm.name" type="text" autocomplete="name" required placeholder="How should we call you?" /></label><label for="contact-email">Email address<input id="contact-email" v-model="contactForm.email" type="email" autocomplete="email" required placeholder="you@example.com" /></label><label for="contact-subject">Subject<input id="contact-subject" v-model="contactForm.subject" type="text" required placeholder="What’s on your mind?" /></label><label for="contact-message">Message<textarea id="contact-message" v-model="contactForm.message" rows="4" required placeholder="Tell us a little more..."></textarea></label><button class="button button-dark" type="submit">Send your message <span>↗</span></button><p class="form-status" role="status">{{ contactMessage }}</p></form>
-        </div></section>
+      <StorySection :image="aboutImage" />
+      <OffersSection :offers="offers" @add="addOffer" />
+      <MenuSection
+        v-model:active-category="activeCategory"
+        v-model:search="menuSearch"
+        v-model:price-range="menuPriceRange"
+        :categories="categories"
+        :items="filteredMenu"
+        :cart-count="cartCount"
+        @add="addToCart"
+        @open-cart="cartOpen = true"
+      />
+      <DaytimeHours />
+      <GallerySection :images="galleryImages" @select="galleryIndex = $event" />
+      <ContactSection />
     </main>
 
-    <footer class="site-footer"><div class="content-wrap footer-top"><a class="wordmark footer-wordmark" href="#home"><img :src="logoMark" alt="" /><span>VERA<small>LOUNGE</small></span></a><p>Good food. Good company.<br />Always room for one more.</p><a class="back-to-top" href="#home">BACK TO TOP <span>↑</span></a></div><div class="content-wrap footer-bottom"><span>© 2025 Vera Lounge. Made with care in Mansoura.</span><div><a href="#about">Our story</a><a href="#menu">Menu</a><a href="#contact">Contact</a></div></div></footer>
+    <RestaurantFooter :logo="logoMark" />
 
-    <div v-if="reservationOpen" class="dialog-backdrop" @click.self="reservationOpen = false"><section class="reservation-dialog" role="dialog" aria-modal="true" aria-labelledby="reservation-title"><button class="dialog-close" type="button" aria-label="Close reservation form" @click="reservationOpen = false">×</button><p class="section-kicker">MAKE IT A DATE</p><h2 id="reservation-title">Let’s save you<br /><em>a seat.</em></h2><p class="dialog-intro">Tell us a little about your visit. We’ll keep your request in this browser demo.</p><form v-if="!reservationMessage" class="reservation-form" @submit.prevent="submitReservation"><label for="reservation-name">Your name<input id="reservation-name" v-model="reservation.name" type="text" autocomplete="name" required /></label><label for="reservation-email">Email<input id="reservation-email" v-model="reservation.email" type="email" autocomplete="email" required /></label><label for="reservation-phone">Phone<input id="reservation-phone" v-model="reservation.phone" type="tel" autocomplete="tel" required /></label><label for="reservation-guests">Guests<select id="reservation-guests" v-model="reservation.guests"><option v-for="guestCount in 10" :key="guestCount" :value="String(guestCount)">{{ guestCount }} {{ guestCount === 1 ? 'guest' : 'guests' }}</option></select></label><label for="reservation-date">Date<input id="reservation-date" v-model="reservation.date" type="date" :min="today" required @change="reservationError = ''" /></label><label for="reservation-time">Time<select id="reservation-time" v-model="reservation.time"><option v-for="time in reservationTimes" :key="time">{{ time }}</option></select></label><div class="reservation-summary"><span>YOUR REQUEST</span><strong>{{ reservationSummary }}</strong><small>We’ll call to confirm availability.</small></div><label class="reservation-notes" for="reservation-notes">Anything we should know? <span>Optional</span><textarea id="reservation-notes" v-model="reservation.notes" rows="2" placeholder="A special occasion, seating preference..."></textarea></label><p v-if="reservationError" class="reservation-error" role="alert">{{ reservationError }}</p><button class="button button-dark reservation-submit" type="submit">Request a table <span>↗</span></button></form><div v-else class="reservation-success" role="status"><span>✓</span><p>{{ reservationMessage }}</p><button class="button button-dark" type="button" @click="reservationOpen = false; reservationMessage = ''; reservationError = ''">Lovely, thanks</button></div></section></div>
+    <div v-if="reservationOpen" class="dialog-backdrop" @click.self="reservationOpen = false">
+      <section class="reservation-dialog" role="dialog" aria-modal="true" aria-labelledby="reservation-title">
+        <button class="dialog-close" type="button" aria-label="Close reservation form" @click="reservationOpen = false">×</button>
+        <p class="section-kicker">MAKE IT A DATE</p>
+        <h2 id="reservation-title">Let’s save you<br /><em>a seat.</em></h2>
+        <p class="dialog-intro">Tell us a little about your visit. We’ll keep your request in this browser demo.</p>
+        <form v-if="!reservationMessage" class="reservation-form" @submit.prevent="submitReservation">
+          <label for="reservation-name">Your name<input id="reservation-name" v-model="reservation.name" type="text" autocomplete="name" required /></label>
+          <label for="reservation-email">Email<input id="reservation-email" v-model="reservation.email" type="email" autocomplete="email" required /></label>
+          <label for="reservation-phone">Phone<input id="reservation-phone" v-model="reservation.phone" type="tel" autocomplete="tel" required /></label>
+          <label for="reservation-guests">Guests<select id="reservation-guests" v-model="reservation.guests"><option v-for="guestCount in 10" :key="guestCount" :value="String(guestCount)">{{ guestCount }} {{ guestCount === 1 ? 'guest' : 'guests' }}</option></select></label>
+          <label for="reservation-date">Date<input id="reservation-date" v-model="reservation.date" type="date" :min="today" required @change="reservationError = ''" /></label>
+          <label for="reservation-time">Time<select id="reservation-time" v-model="reservation.time"><option v-for="time in reservationTimes" :key="time">{{ time }}</option></select></label>
+          <div class="reservation-summary"><span>YOUR REQUEST</span><strong>{{ reservationSummary }}</strong><small>We’ll call to confirm availability.</small></div>
+          <label class="reservation-notes" for="reservation-notes">Anything we should know? <span>Optional</span><textarea id="reservation-notes" v-model="reservation.notes" rows="2" placeholder="A special occasion, seating preference..."></textarea></label>
+          <p v-if="reservationError" class="reservation-error" role="alert">{{ reservationError }}</p>
+          <button class="button button-dark reservation-submit" type="submit">Request a table <span>↗</span></button>
+        </form>
+        <div v-else class="reservation-success" role="status"><span>✓</span><p>{{ reservationMessage }}</p><button class="button button-dark" type="button" @click="reservationOpen = false; reservationMessage = ''; reservationError = ''">Lovely, thanks</button></div>
+      </section>
+    </div>
 
-    <div v-if="cartOpen" class="drawer-backdrop" @click.self="cartOpen = false"><aside class="basket-drawer" aria-label="Your basket"><div class="drawer-heading"><div><p class="section-kicker">VERA LOUNGE</p><h2>Your basket <span>({{ cartCount }})</span></h2></div><button class="dialog-close" type="button" aria-label="Close basket" @click="cartOpen = false">×</button></div><div v-if="cart.length" class="basket-items"><article v-for="item in cart" :key="item.id" class="basket-item"><img :src="item.image" :alt="''" /><div class="basket-item-copy"><strong>{{ item.name }}</strong><span>${{ (item.price * item.quantity).toFixed(2) }}</span><div class="quantity-control"><button type="button" :aria-label="`Remove one ${item.name}`" @click="changeQuantity(item.id, -1)">−</button><span>{{ item.quantity }}</span><button type="button" :aria-label="`Add one ${item.name}`" @click="changeQuantity(item.id, 1)">+</button></div></div></article></div><div v-else class="basket-empty"><span>✳</span><strong>A little room for something good.</strong><p>Your basket is empty for now.</p><button class="button button-dark" type="button" @click="cartOpen = false; scrollToMenu()">Explore the menu</button></div><div v-if="cart.length" class="basket-summary"><form class="promo-form" @submit.prevent="applyPromo"><label for="promo-code">Promo code</label><div><input id="promo-code" v-model="promoInput" type="text" maxlength="24" placeholder="Enter code" /><button type="submit">Apply</button></div><p :class="{ 'promo-success': promoCode }" role="status">{{ promoMessage }}</p></form><p><span>Subtotal</span><strong>${{ cartTotal.toFixed(2) }}</strong></p><p v-if="promoDiscount"><span>VERA10 discount</span><strong>−${{ promoDiscount.toFixed(2) }}</strong></p><p class="order-total"><span>Total</span><strong>${{ orderTotal.toFixed(2) }}</strong></p><small>Ordering is a demo interaction. Call us to place your order.</small><button class="button button-dark" type="button" @click="continueOrder">Continue <span>↗</span></button></div></aside></div>
+    <div v-if="cartOpen" class="drawer-backdrop" @click.self="cartOpen = false">
+      <aside class="basket-drawer" aria-label="Your basket">
+        <div class="drawer-heading"><div><p class="section-kicker">VERA LOUNGE</p><h2>Your basket <span>({{ cartCount }})</span></h2></div><button class="dialog-close" type="button" aria-label="Close basket" @click="cartOpen = false">×</button></div>
+        <div v-if="cart.length" class="basket-items">
+          <article v-for="item in cart" :key="item.id" class="basket-item">
+            <img :src="item.image" alt="" />
+            <div class="basket-item-copy"><strong>{{ item.name }}</strong><span>${{ (item.price * item.quantity).toFixed(2) }}</span><div class="quantity-control"><button type="button" :aria-label="`Remove one ${item.name}`" @click="changeQuantity(item.id, -1)">−</button><span>{{ item.quantity }}</span><button type="button" :aria-label="`Add one ${item.name}`" @click="changeQuantity(item.id, 1)">+</button></div></div>
+          </article>
+        </div>
+        <div v-else class="basket-empty"><span>✳</span><strong>A little room for something good.</strong><p>Your basket is empty for now.</p><button class="button button-dark" type="button" @click="cartOpen = false; scrollToMenu()">Explore the menu</button></div>
+        <div v-if="cart.length" class="basket-summary">
+          <form class="promo-form" @submit.prevent="applyPromo"><label for="promo-code">Promo code</label><div><input id="promo-code" v-model="promoInput" type="text" maxlength="24" placeholder="Enter code" /><button type="submit">Apply</button></div><p :class="{ 'promo-success': promoCode }" role="status">{{ promoMessage }}</p></form>
+          <p><span>Subtotal</span><strong>${{ cartTotal.toFixed(2) }}</strong></p>
+          <p v-if="promoDiscount"><span>VERA10 discount</span><strong>−${{ promoDiscount.toFixed(2) }}</strong></p>
+          <p class="order-total"><span>Total</span><strong>${{ orderTotal.toFixed(2) }}</strong></p>
+          <small>Ordering is a demo interaction. Call us to place your order.</small>
+          <button class="button button-dark" type="button" @click="continueOrder">Continue <span>↗</span></button>
+        </div>
+      </aside>
+    </div>
 
-    <div v-if="galleryIndex >= 0" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo gallery" @click.self="galleryIndex = -1"><button class="lightbox-close" type="button" aria-label="Close gallery" @click="galleryIndex = -1">×</button><button class="lightbox-arrow lightbox-prev" type="button" aria-label="Previous photo" @click="galleryIndex = (galleryIndex - 1 + galleryImages.length) % galleryImages.length">‹</button><figure><img :src="galleryImages[galleryIndex].src" :alt="galleryImages[galleryIndex].alt" /><figcaption>{{ galleryImages[galleryIndex].alt }} · {{ galleryIndex + 1 }} / {{ galleryImages.length }}</figcaption></figure><button class="lightbox-arrow lightbox-next" type="button" aria-label="Next photo" @click="galleryIndex = (galleryIndex + 1) % galleryImages.length">›</button></div>
+    <div v-if="galleryIndex >= 0" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo gallery" @click.self="galleryIndex = -1">
+      <button class="lightbox-close" type="button" aria-label="Close gallery" @click="galleryIndex = -1">×</button>
+      <button class="lightbox-arrow lightbox-prev" type="button" aria-label="Previous photo" @click="galleryIndex = (galleryIndex - 1 + galleryImages.length) % galleryImages.length">‹</button>
+      <figure><img :src="galleryImages[galleryIndex].src" :alt="galleryImages[galleryIndex].alt" /><figcaption>{{ galleryImages[galleryIndex].alt }} · {{ galleryIndex + 1 }} / {{ galleryImages.length }}</figcaption></figure>
+      <button class="lightbox-arrow lightbox-next" type="button" aria-label="Next photo" @click="galleryIndex = (galleryIndex + 1) % galleryImages.length">›</button>
+    </div>
 
     <div v-if="orderMessage" class="toast-message" role="status"><span>✓</span>{{ orderMessage }}<button type="button" aria-label="Dismiss message" @click="orderMessage = ''">×</button></div>
   </div>
