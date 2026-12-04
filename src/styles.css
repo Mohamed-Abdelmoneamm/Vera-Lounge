@@ -202,6 +202,11 @@ body.has-scrolled .site-nav { position: fixed; top: 0; width: 100%; height: 70px
 .reservation-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .reservation-notes { grid-column: 1 / -1; }
 .reservation-notes > span { color: var(--muted); font-size: 7px; font-weight: 400; }
+.reservation-summary { display: grid; grid-column: 1 / -1; gap: 5px; padding: 11px 12px; border-left: 2px solid var(--gold); background: var(--cream); }
+.reservation-summary > span { color: var(--rust); font-size: 7px; font-weight: 700; letter-spacing: 1px; }
+.reservation-summary strong { font: 500 13px var(--serif); }
+.reservation-summary small, .reservation-error { margin: 0; color: var(--muted); font-size: 8px; }
+.reservation-error { grid-column: 1 / -1; color: var(--rust); }
 .reservation-submit { grid-column: 1 / -1; }
 .reservation-success { display: grid; justify-items: start; gap: 13px; padding: 15px 0 4px; }
 .reservation-success > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #e4eee2; color: #4d7551; font-size: 20px; }
