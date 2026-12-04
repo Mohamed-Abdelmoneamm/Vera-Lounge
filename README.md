@@ -1,5 +1,10 @@
 # Vera Lounge
 
+![Vue 3](https://img.shields.io/badge/Vue.js-3-42b883?logo=vuedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=111)
+![CSS3](https://img.shields.io/badge/CSS3-styles-1572B6?logo=css3&logoColor=white)
+
 A responsive Vue 3 restaurant landing page built with Vite, using the restaurant photography already in this repository.
 
 ## Development
